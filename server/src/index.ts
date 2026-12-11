@@ -28,7 +28,13 @@ app.get('/api/health', (req: Request, res: Response) => {
 // ---------------- DASHBOARD ----------------
 app.get('/api/dashboard', async (req: Request, res: Response) => {
   try {
-    const summary = await dbService.getDashboardSummary();
+    const { dateRange, status, client, currency } = req.query;
+    const summary = await dbService.getDashboardSummary({
+      dateRange: dateRange as string,
+      status: status as string,
+      client: client as string,
+      currency: currency as string
+    });
     res.json(summary);
   } catch (err: any) {
     res.status(500).json({ error: err.message || 'Failed to load dashboard summary' });
@@ -408,8 +414,12 @@ app.post('/api/settings', async (req: Request, res: Response) => {
   }
 });
 
-const PORT = config.port;
-app.listen(PORT, () => {
-  console.log(`[ScopePay AI] Server running on http://localhost:${PORT}`);
-  console.log(`[ScopePay AI] Connected to frontend at ${config.clientUrl}`);
-});
+if (!process.env.VERCEL) {
+  const PORT = config.port;
+  app.listen(PORT, () => {
+    console.log(`[ScopePay AI] Server running on http://localhost:${PORT}`);
+    console.log(`[ScopePay AI] Connected to frontend at ${config.clientUrl}`);
+  });
+}
+
+export default app;

@@ -1,9 +1,16 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
+const vercelHost =
+  process.env.VERCEL_ENV === 'production'
+    ? process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL
+    : process.env.VERCEL_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
+const defaultClientUrl = vercelHost ? `https://${vercelHost}` : 'http://localhost:5173';
+
 export const config = {
   port: parseInt(process.env.PORT || '5000', 10),
-  clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  clientUrl: process.env.CLIENT_URL || defaultClientUrl,
   supabase: {
     url: process.env.SUPABASE_URL || '',
     serviceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
